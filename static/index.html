@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sultan Payroll</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="/assets/logo.png" alt="Sultan Laundry" />
+          <div>
+            <strong>Sultan Payroll</strong>
+            <span>Slip gaji otomatis</span>
+          </div>
+        </div>
+        <nav class="side-nav" aria-label="Menu">
+          <a class="active" href="#generator">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v6h5"/><path d="M10 13h6M10 17h6"/></svg>
+            Generator
+          </a>
+          <a href="#rules">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/><circle cx="7" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
+            Aturan
+          </a>
+          <a href="#preview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            Preview
+          </a>
+        </nav>
+        <div class="side-footer">
+          <span class="pulse"></span>
+          Lokal di laptop
+        </div>
+      </aside>
+
+      <main class="workspace" id="generator">
+        <header class="topbar">
+          <div>
+            <h1>Slip Gaji Otomatis</h1>
+            <p>Upload order report, cek hitungan, lalu download DOCX atau PDF.</p>
+          </div>
+          <div class="status-pill" id="appStatus">
+            <span></span>
+            Siap upload
+          </div>
+        </header>
+
+        <section class="grid">
+          <div class="left-stack">
+            <section class="surface upload-panel">
+              <div class="section-head">
+                <div>
+                  <h2>Order Report</h2>
+                  <p>PDF dari sistem laundry</p>
+                </div>
+                <span class="mini-badge" id="reportBadge">Belum ada file</span>
+              </div>
+
+              <label class="dropzone" id="dropzone">
+                <input id="reportFile" type="file" accept="application/pdf" />
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>
+                <strong id="dropTitle">Pilih atau tarik PDF</strong>
+                <span id="dropMeta">OrderReport_from_YYYY-MM-DD.pdf</span>
+              </label>
+
+              <div class="report-stats" id="reportStats">
+                <div><span>Periode</span><strong>-</strong></div>
+                <div><span>Total KG</span><strong>-</strong></div>
+                <div><span>Total PCS</span><strong>-</strong></div>
+                <div><span>Order</span><strong>-</strong></div>
+              </div>
+            </section>
+
+            <section class="surface" id="rules">
+              <div class="section-head">
+                <div>
+                  <h2>Data Gaji</h2>
+                  <p>Aturan bisa diedit sebelum generate</p>
+                </div>
+                <span class="mini-badge good">Auto hitung</span>
+              </div>
+
+              <div class="form-grid">
+                <label>
+                  <span>Nama karyawan</span>
+                  <input id="employee" value="Woko" />
+                </label>
+                <label>
+                  <span>Jabatan</span>
+                  <input id="role" value="Karyawan Laundry" />
+                </label>
+                <label>
+                  <span>Tarif KG</span>
+                  <input id="kgRate" type="number" value="2000" min="0" step="500" />
+                </label>
+                <label>
+                  <span>Tarif PCS</span>
+                  <input id="pcsRate" type="number" value="2000" min="0" step="500" />
+                </label>
+                <label>
+                  <span>Uang makan/hari</span>
+                  <input id="mealRate" type="number" value="20000" min="0" step="1000" />
+                </label>
+                <label>
+                  <span>Mode order</span>
+                  <input value="All Orders" disabled />
+                </label>
+              </div>
+
+              <div class="rule-row">
+                <label class="switch-line">
+                  <input id="weeklyOff" type="checkbox" checked />
+                  <span class="switch"></span>
+                  <span>Libur setiap Minggu</span>
+                </label>
+                <div class="weekly-list" id="weeklyList">-</div>
+              </div>
+
+              <div class="absence-row">
+                <label>
+                  <span>Tanggal tidak masuk</span>
+                  <input id="absentDate" type="date" />
+                </label>
+                <button class="icon-button" id="addAbsent" type="button" title="Tambah tanggal absen">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <div class="chips" id="absentChips"></div>
+              </div>
+            </section>
+
+            <section class="surface">
+              <div class="section-head">
+                <div>
+                  <h2>Review Hitungan</h2>
+                  <p>Angka final sebelum dibuat slip</p>
+                </div>
+                <span class="mini-badge" id="readyBadge">Menunggu PDF</span>
+              </div>
+
+              <div class="calc-table" role="table" aria-label="Rincian gaji">
+                <div class="calc-row head" role="row">
+                  <span>Keterangan</span>
+                  <span>Perhitungan</span>
+                  <span>Jumlah</span>
+                </div>
+                <div class="calc-row" role="row">
+                  <span>Upah per KG</span>
+                  <span id="kgFormula">-</span>
+                  <strong id="kgPay">-</strong>
+                </div>
+                <div class="calc-row" role="row">
+                  <span>Upah per PCS</span>
+                  <span id="pcsFormula">-</span>
+                  <strong id="pcsPay">-</strong>
+                </div>
+                <div class="calc-row" role="row">
+                  <span>Uang makan</span>
+                  <span id="mealFormula">-</span>
+                  <strong id="mealPay">-</strong>
+                </div>
+                <div class="calc-row total" role="row">
+                  <span>Total gaji</span>
+                  <span id="daySummary">-</span>
+                  <strong id="totalPay">-</strong>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="right-stack" id="preview">
+            <section class="surface preview-panel">
+              <div class="section-head">
+                <div>
+                  <h2>Preview Slip</h2>
+                  <p id="previewStatus">Siap setelah PDF kebaca</p>
+                </div>
+                <div class="format-toggle" aria-label="Format output">
+                  <button class="active" data-format="docx" type="button">DOCX</button>
+                  <button data-format="pdf" type="button">PDF</button>
+                </div>
+              </div>
+
+              <div class="paper">
+                <img src="/assets/logo.png" alt="" />
+                <h3>SLIP GAJI KARYAWAN</h3>
+                <h4>SULTAN LAUNDRY</h4>
+                <p id="paperPeriod">Periode: -</p>
+                <hr />
+                <div class="paper-meta">
+                  <span>Nama Karyawan : <b id="paperEmployee">Woko</b></span>
+                  <span>Jabatan : <b id="paperRole">Karyawan Laundry</b></span>
+                  <span>Sistem Gaji : Borongan (KG & PCS) + Uang Makan</span>
+                </div>
+                <div class="paper-lines">
+                  <div><span>Upah KG</span><b id="paperKg">-</b></div>
+                  <div><span>Upah PCS</span><b id="paperPcs">-</b></div>
+                  <div><span>Uang makan</span><b id="paperMeal">-</b></div>
+                  <div class="paper-total"><span>TOTAL GAJI</span><b id="paperTotal">-</b></div>
+                </div>
+                <p class="paper-note" id="paperNote">Upload PDF untuk mulai menghitung.</p>
+              </div>
+
+              <div class="action-row">
+                <button class="primary-button" id="generateBtn" type="button" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                  Generate Slip
+                </button>
+                <a class="download-link hidden" id="downloadLink" href="#" download>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                  Download
+                </a>
+              </div>
+
+              <div class="result-box hidden" id="resultBox">
+                <strong id="resultTitle">Slip selesai</strong>
+                <span id="resultMeta">File siap didownload.</span>
+              </div>
+            </section>
+          </aside>
+        </section>
+      </main>
+    </div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

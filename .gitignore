@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+
+generated/
+uploads/
+render/
+output/
+
+scripts/generate_*_slip.py
